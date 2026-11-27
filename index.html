@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ApexFunded | Simulated Prop Trading</title>
+<style>
+:root{--bg:#080b12;--panel:#101725;--panel2:#0c1320;--line:#202d42;--text:#eef4ff;--muted:#91a0b8;--blue:#258cff;--cyan:#21d4fd;--green:#20d69a;--red:#ff647c;--gold:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 70% -20%,#10264a 0,transparent 35%),var(--bg);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:700;color:white;background:linear-gradient(110deg,var(--blue),#3560f5)}button.secondary{background:#1a2638;border:1px solid var(--line)}button.danger{background:#3a1d2b;color:#ff9daf;border:1px solid #673044}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4%;background:#080d17eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-size:20px;font-weight:900;letter-spacing:.5px}.brand span{color:var(--cyan)}.tag{font-size:10px;color:var(--cyan);border:1px solid #1a5a83;padding:4px 7px;border-radius:20px;margin-left:8px}
+nav{display:flex;gap:8px}nav button{background:transparent;color:var(--muted);padding:9px 12px}nav button.active,nav button:hover{color:white;background:#14243a}
+.wrap{max-width:1440px;margin:auto;padding:24px 4% 50px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:27px;margin:0 0 6px}h2{font-size:16px;margin:0 0 16px}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}
+.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}.card{background:linear-gradient(145deg,#111b2a,#0c1421);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 8px 28px #0002}.statlabel{color:var(--muted);font-size:12px}.statvalue{font-size:25px;font-weight:800;margin-top:8px}.positive{color:var(--green)}.negative{color:var(--red)}
+.main{grid-template-columns:minmax(0,1.8fr) minmax(280px,.8fr)}.charthead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.symbol{font-size:18px;font-weight:800}.pills{display:flex;gap:5px;flex-wrap:wrap}.pills button{padding:6px 9px;font-size:11px;background:#17253a;color:var(--muted)}.pills button.active{background:#164c83;color:#fff}
+canvas{width:100%;height:320px;display:block;background:linear-gradient(180deg,#0b1728,#0a111d);border:1px solid #1b2b40;border-radius:10px}
+.ordergrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.field input,.field select{width:100%;background:#09111e;color:white;border:1px solid var(--line);border-radius:8px;padding:10px;outline:none}.buy{background:linear-gradient(110deg,#0b9e77,#20d69a)}.sell{background:linear-gradient(110deg,#bb3854,#ff647c)}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted);font-weight:600}.badge{padding:4px 8px;border-radius:20px;font-size:10px;background:#173d37;color:#5af0bc}.badge.fail{background:#40212e;color:#ff92a6}.badge.pending{background:#3d321a;color:#ffd37a}
+.bottom{grid-template-columns:1fr 1fr;margin-top:14px}.challengegrid{grid-template-columns:repeat(3,1fr)}.challenge{position:relative}.challenge h3{font-size:18px;margin:4px 0}.price{font-size:26px;font-weight:900;margin:12px 0}.challenge ul{padding-left:18px;color:var(--muted);line-height:1.9}.challenge.selected{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue),0 10px 35px #147eff20}
+.progress{height:8px;background:#202c3c;border-radius:10px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));width:0}
+.page{display:none}.page.active{display:block}.notice{padding:12px 14px;border-radius:10px;background:#1d2b40;border:1px solid #294568;color:#bcd8ff;font-size:12px;line-height:1.6;margin:12px 0 18px}.warning{background:#302818;border-color:#6c5525;color:#ffdf9a}
+.kpi{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.kpi:last-child{border:0}
+footer{border-top:1px solid var(--line);padding:22px 4%;color:var(--muted);font-size:11px;text-align:center;line-height:1.7}
+.modalbg{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:18px}.modalbg.show{display:flex}.modal{width:min(430px,100%);background:#111b2a;border:1px solid var(--line);border-radius:16px;padding:22px}.modal input{width:100%;margin:8px 0 14px;padding:12px;background:#080f1b;border:1px solid var(--line);border-radius:8px;color:white}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.main,.bottom{grid-template-columns:1fr}.challengegrid{grid-template-columns:1fr}nav{gap:0}nav button{padding:8px;font-size:11px}}
+@media(max-width:520px){header{padding:0 3%;height:auto;min-height:64px;flex-wrap:wrap}.brand{font-size:17px}nav{width:100%;overflow:auto}nav button{flex:1}.wrap{padding:18px 3% 35px}.statvalue{font-size:20px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">APEX<span>FUNDED</span><span class="tag">SIMULATED</span></div>
+ <nav>
+  <button class="active" data-page="dashboard">Dashboard</button><button data-page="challenges">Challenges</button><button data-page="history">Trade history</button><button data-page="admin">Admin</button>
+ </nav>
+ <button class="secondary" id="profileBtn">Demo Trader ▾</button>
+</header>
+<main class="wrap">
+<section id="dashboard" class="page active">
+ <div class="topline"><div><h1>Trader dashboard</h1><div class="muted">Welcome back. Your simulated account is ready.</div></div><div><span class="badge">● Demo account active</span></div></div>
+ <div class="notice">This is a simulation-only prototype. Prices and orders are illustrative, not live market data. No real brokerage execution, deposits, withdrawals or rewards are enabled.</div>
+ <div class="grid stats">
+  <div class="card"><div class="statlabel">Account balance</div><div class="statvalue" id="balance">$10,000.00</div><div class="tiny">Simulated USD</div></div>
+  <div class="card"><div class="statlabel">Equity</div><div class="statvalue" id="equity">$10,000.00</div><div class="tiny">Balance + open P/L</div></div>
+  <div class="card"><div class="statlabel">Today's P/L</div><div class="statvalue positive" id="today">$0.00</div><div class="tiny">Demo performance</div></div>
+  <div class="card"><div class="statlabel">Daily drawdown</div><div class="statvalue" id="drawdown">0.00%</div><div class="tiny">Illustrative 5% limit</div></div>
+ </div>
+ <div class="grid main">
+  <div class="card">
+   <div class="charthead"><div><div class="symbol" id="symbolLabel">BTC/USD <span class="tiny">· Simulated</span></div><div class="tiny" id="priceLabel">$67,420.50 · Indicative demo price</div></div>
+    <div class="pills" id="timeframes"><button class="active">1m</button><button>5m</button><button>15m</button><button>1H</button><button>4H</button><button>1D</button></div>
+   </div>
+   <div class="pills" id="markets"><button class="active" data-symbol="BTC/USD">BTC/USD</button><button data-symbol="EUR/USD">EUR/USD</button><button data-symbol="XAU/USD">XAU/USD</button><button data-symbol="US100">US100</button><button data-symbol="AAPL">AAPL</button></div>
+   <canvas id="chart" width="1000" height="420"></canvas>
+   <div class="tiny" style="margin-top:9px">Chart is generated locally for interface demonstration; it is not connected to a market-data provider.</div>
+  </div>
+  <div class="card">
+   <h2>Place simulated order</h2>
+   <div class="field"><label>Instrument</label><select id="instrument"><option>BTC/USD</option><option>EUR/USD</option><option>XAU/USD</option><option>US100</option><option>AAPL</option></select></div>
+   <div class="field"><label>Position size (units)</label><input id="size" type="number" value="0.01" min="0.001" step="0.001"></div>
+   <div class="field"><label>Stop loss (optional price)</label><input id="sl" type="number" placeholder="e.g. 66500"></div>
+   <div class="field"><label>Take profit (optional price)</label><input id="tp" type="number" placeholder="e.g. 68000"></div>
+   <div class="ordergrid"><button class="buy" id="buyBtn">BUY / LONG</button><button class="sell" id="sellBtn">SELL / SHORT</button></div>
+   <div class="notice" style="margin-bottom:0">Orders are recorded only in this browser's local demo state. No real trade is placed.</div>
+  </div>
+ </div>
+ <div class="grid bottom">
+  <div class="card"><h2>Challenge progress</h2><div class="kpi"><span class="muted">Current challenge</span><b id="challengeName">Two-Step · $10K</b></div><div class="kpi"><span class="muted">Profit target</span><b>8% / $800</b></div><div class="progress"><span id="progressBar"></span></div><div class="kpi"><span class="muted">Progress</span><b id="progressText">0.0%</b></div><div class="kpi"><span class="muted">Maximum loss limit</span><b>10% / $1,000</b></div></div>
+  <div class="card"><h2>Account overview</h2><div class="kpi"><span class="muted">Account ID</span><b>APX-DEMO-10001</b></div><div class="kpi"><span class="muted">Account status</span><b class="positive">Active · Simulation</b></div><div class="kpi"><span class="muted">Trading days</span><b id="tradeDays">0</b></div><div class="kpi"><span class="muted">Open positions</span><b id="openCount">0</b></div></div>
+ </div>
+</section>
+<section id="challenges" class="page">
+ <div class="topline"><div><h1>Choose your challenge</h1><div class="muted">Illustrative challenge settings — no purchase or payment is available.</div></div></div>
+ <div class="notice warning">Challenge fees, payouts and reward eligibility are intentionally disabled pending legal, tax, consumer-protection and payment-provider review for the operating jurisdiction.</div>
+ <div class="grid challengegrid" id="challengeCards">
+  <div class="card challenge"><div class="badge">ONE-STEP</div><h3>One-Step Evaluation</h3><div class="price">$10,000</div><div class="muted">Virtual account size</div><ul><li>Profit target: 10%</li><li>Daily loss limit: 4%</li><li>Maximum loss: 8%</li><li>Minimum trading days: 3</li></ul><button data-challenge="One-Step · $10K">Select demo challenge</button></div>
+  <div class="card challenge selected"><div class="badge">POPULAR · TWO-STEP</div><h3>Two-Step Evaluation</h3><div class="price">$10,000</div><div class="muted">Virtual account size</div><ul><li>Phase 1 target: 8%</li><li>Phase 2 target: 5%</li><li>Daily loss limit: 5%</li><li>Maximum loss: 10%</li></ul><button data-challenge="Two-Step · $10K">Select demo challenge</button></div>
+  <div class="card challenge"><div class="badge">ADVANCED</div><h3>Two-Step Evaluation</h3><div class="price">$25,000</div><div class="muted">Virtual account size</div><ul><li>Phase 1 target: 8%</li><li>Phase 2 target: 5%</li><li>Daily loss limit: 5%</li><li>Maximum loss: 10%</li></ul><button data-challenge="Two-Step · $25K">Select demo challenge</button></div>
+ </div>
+</section>
+<section id="history" class="page">
+ <div class="topline"><div><h1>Trade history</h1><div class="muted">Your locally stored simulated orders.</div></div><button class="secondary" id="exportBtn">Export CSV</button></div>
+ <div class="card tablewrap"><table><thead><tr><th>Time</th><th>Instrument</th><th>Side</th><th>Units</th><th>Entry</th><th>Stop loss</th><th>Take profit</th><th>Status</th></tr></thead><tbody id="historyBody"><tr><td colspan="8" class="muted">No simulated trades yet.</td></tr></tbody></table></div>
+</section>
+<section id="admin" class="page">
+ <div class="topline"><div><h1>Admin console</h1><div class="muted">Prototype controls and local demo data.</div></div><span class="badge pending">Local prototype · not secured</span></div>
+ <div class="notice warning">This admin view is for design/testing only. It has no authentication or server-side permissions. Do not expose it as a production admin panel.</div>
+ <div class="grid stats"><div class="card"><div class="statlabel">Demo users</div><div class="statvalue">1</div></div><div class="card"><div class="statlabel">Simulated accounts</div><div class="statvalue">1</div></div><div class="card"><div class="statlabel">Recorded orders</div><div class="statvalue" id="adminOrders">0</div></div><div class="card"><div class="statlabel">Payments / payouts</div><div class="statvalue">Disabled</div></div></div>
+ <div class="card"><h2>Demo account controls</h2><div class="kpi"><span class="muted">Trader</span><b>Demo Trader</b></div><div class="kpi"><span class="muted">Account</span><b>APX-DEMO-10001</b></div><div class="kpi"><span class="muted">Challenge</span><b id="adminChallenge">Two-Step · $10K</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:15px"><button class="secondary" id="resetBtn">Reset demo account</button><button class="secondary" id="downloadBtn">Download demo data</button></div></div>
+</section>
+</main>
+<footer>APEXFUNDED · SIMULATION PROTOTYPE<br>All balances, charts, instruments and orders are simulated or illustrative. Not investment advice, a broker, an exchange, or a live trading service. Production deployment requires secure backend infrastructure, independent security testing, licensed market data/charting where applicable, and jurisdiction-specific legal review.</footer>
+<div class="modalbg" id="profileModal"><div class="modal"><h2>Demo profile</h2><p class="muted">Prototype account — no real identity or payment data is collected.</p><label class="tiny">Display name</label><input id="displayName" value="Demo Trader"><button id="saveProfile">Save profile</button> <button class="secondary" id="closeModal">Close</button></div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const defaultState={balance:10000,trades:[],challenge:"Two-Step · $10K",name:"Demo Trader"};
+let state;try{state=JSON.parse(localStorage.getItem("apexfunded-demo")||"null")||defaultState}catch(e){state={...defaultState}}
+let currentSymbol="BTC/USD", prices={"BTC/USD":67420.5,"EUR/USD":1.0842,"XAU/USD":2340.8,"US100":18240.2,"AAPL":192.4};
+function save(){localStorage.setItem("apexfunded-demo",JSON.stringify(state))}
+function money(v){return "$"+Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function render(){
+ $("#balance").textContent=money(state.balance);$("#equity").textContent=money(state.balance);
+ const pnl=state.balance-10000;$("#today").textContent=(pnl>=0?"+":"")+money(pnl);$("#today").className="statvalue "+(pnl>=0?"positive":"negative");
+ $("#drawdown").textContent=Math.max(0,(10000-state.balance)/10000*100).toFixed(2)+"%";
+ $("#challengeName").textContent=state.challenge;$("#adminChallenge").textContent=state.challenge;
+ let target=state.challenge.includes("One-Step")?1000:800, pct=Math.max(0,Math.min(100,pnl/target*100));
+ $("#progressBar").style.width=pct+"%";$("#progressText").textContent=pct.toFixed(1)+"%";
+ $("#openCount").textContent="0";$("#tradeDays").textContent=new Set(state.trades.map(t=>t.date)).size;
+ $("#adminOrders").textContent=state.trades.length;$("#historyBody").innerHTML=state.trades.length?state.trades.slice().reverse().map(t=>`<tr><td>${t.time}</td><td>${t.symbol}</td><td class="${t.side==="BUY"?"positive":"negative"}">${t.side}</td><td>${t.size}</td><td>${money(t.entry)}</td><td>${t.sl||"—"}</td><td>${t.tp||"—"}</td><td><span class="badge">Recorded</span></td></tr>`).join(""):'<tr><td colspan="8" class="muted">No simulated trades yet.</td></tr>';
+ $("#profileBtn").textContent=state.name+" ▾";
+}
+function drawChart(){
+ const c=$("#chart"),ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);
+ ctx.strokeStyle="#1a2a3d";ctx.lineWidth=1;
+ for(let i=1;i<6;i++){let y=i*h/6;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ let seed=currentSymbol.split("").reduce((a,b)=>a+b.charCodeAt(0),0),p=prices[currentSymbol],vals=[];
+ for(let i=0;i<75;i++){seed=(seed*9301+49297)%233280;let noise=(seed/233280-.48)*p*.008;p=p+noise;vals.push(p)}
+ let min=Math.min(...vals),max=Math.max(...vals),range=max-min||1;
+ vals.forEach((v,i)=>{let x=18+i*(w-36)/75,y=h-25-(v-min)/range*(h-55),prev=i? h-25-(vals[i-1]-min)/range*(h-55):y;
+ ctx.strokeStyle=v>=vals[Math.max(0,i-1)]?"#20d69a":"#ff647c";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,prev);ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.fillRect(x-3,Math.min(y,prev),6,Math.max(3,Math.abs(y-prev)))});
+ ctx.fillStyle="#91a0b8";ctx.font="13px sans-serif";ctx.fillText("SIMULATED PRICE ACTION",18,22);
+ $("#priceLabel").textContent="$"+prices[currentSymbol].toLocaleString("en-US",{maximumFractionDigits:4})+" · Indicative demo price";
+}
+function place(side){
+ const size=Number($("#size").value);if(!Number.isFinite(size)||size<=0){alert("Enter a valid simulated position size.");return}
+ let trade={id:Date.now(),time:new Date().toLocaleString(),date:new Date().toLocaleDateString(),symbol:$("#instrument").value,side,size,entry:prices[$("#instrument").value],sl:$("#sl").value,tp:$("#tp").value,status:"Recorded"};
+ state.trades.push(trade);save();render();alert(side+" order recorded in demo history. No real trade was placed.");
+}
+$$("nav button").forEach(b=>b.addEventListener("click",()=>{$$("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");$$(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page))}));
+$("#markets").addEventListener("click",e=>{let b=e.target.closest("button[data-symbol]");if(!b)return;currentSymbol=b.dataset.symbol;$("#instrument").value=currentSymbol;$("#symbolLabel").innerHTML=currentSymbol+' <span class="tiny">· Simulated</span>';$$('#markets button').forEach(x=>x.classList.toggle("active",x===b));drawChart()});
+$("#timeframes").addEventListener("click",e=>{let b=e.target.closest("button");if(!b)return;$$('#timeframes button').forEach(x=>x.classList.toggle("active",x===b));drawChart()});
+$("#buyBtn").onclick=()=>place("BUY");$("#sellBtn").onclick=()=>place("SELL");
+$$("[data-challenge]").forEach(b=>b.onclick=()=>{state.challenge=b.dataset.challenge;save();render();$$(".challenge").forEach(c=>c.classList.remove("selected"));b.closest(".challenge").classList.add("selected");alert("Demo challenge selected. No payment required.")});
+$("#profileBtn").onclick=()=>{$("#displayName").value=state.name;$("#profileModal").classList.add("show")};
+$("#closeModal").onclick=()=>$("#profileModal").classList.remove("show");
+$("#saveProfile").onclick=()=>{state.name=$("#displayName").value.trim()||"Demo Trader";save();render();$("#profileModal").classList.remove("show")};
+$("#resetBtn").onclick=()=>{if(confirm("Reset all local demo data?")){state={...defaultState,trades:[]};save();render();drawChart()}};
+$("#exportBtn").onclick=()=>{let rows=[["time","symbol","side","units","entry","stop_loss","take_profit"],...state.trades.map(t=>[t.time,t.symbol,t.side,t.size,t.entry,t.sl,t.tp])];download("apexfunded-trades.csv",rows.map(r=>r.join(",")).join("\n"))};
+$("#downloadBtn").onclick=()=>download("apexfunded-demo-data.json",JSON.stringify(state,null,2));
+function download(name,data){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type:"text/plain"}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+render();drawChart();
+</script>
+</body></html>

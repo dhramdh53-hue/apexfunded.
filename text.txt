@@ -1,0 +1,18 @@
+ApexFunded — simulated prop-firm prototype
+Run locally
+	1.	Unzip the package.
+	2.	Open index.html in a modern browser.
+	3.	Use Dashboard, Challenges, Trade history and Admin navigation.
+	4.	Demo orders and settings are saved in this browser’s localStorage.
+Deploy as a static website
+Upload index.html to a static host such as Netlify, Vercel (static project), or GitHub Pages. No build step is needed.
+Included
+	●	Responsive dark black/electric-blue interface
+	●	Simulated trader dashboard and illustrative chart
+	●	Demo buy/sell order recording
+	●	Challenge selection (one-step and two-step)
+	●	Local trade history, CSV export, demo data export
+	●	Prototype admin view and reset controls
+Important limitations
+This is a front-end prototype, not a production prop-firm platform. It has no server, real authentication, database, market data, order execution, payment processing, KYC, risk engine, payouts, or secure admin permissions. Local browser data can be edited by the user. The chart and prices are synthetic/illustrative. No real trades are placed.
+Before accepting fees, promising rewards, or onboarding customers, obtain India-specific legal/tax/payment advice and confirm the business structure is permitted. Do not treat this prototype as a broker, exchange, or regulated trading platform. Production requires backend architecture, secure authentication and role-based access, audit logs, independent security review, licensed market data/charting as applicable, tested risk rules, and legally reviewed customer terms.
